@@ -18,6 +18,7 @@ spec:
         - name: prometheus
           image: prom/prometheus:v3.15.1-distroless
           args:
+            - "--config.auto-reload"
             - "--config.file=/etc/prometheus/prometheus.yml"
             - "--storage.tsdb.retention.time=30d"
             - "--storage.tsdb.retention.size=3GB"
