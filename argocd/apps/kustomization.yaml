@@ -4,5 +4,6 @@ kind: Kustomization
 resources:
   - homelab.yaml
   - monitoring.yaml
+  - kube-state-metrics.yaml
   - cert-manager.yaml
   - sealed-secrets.yaml
