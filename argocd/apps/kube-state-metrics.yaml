@@ -1,0 +1,20 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-state-metrics
+  namespace: argocd
+spec:
+  project: infrastructure
+  source:
+    repoURL: https://github.com/kubernetes/kube-state-metrics.git
+    path: examples/standard
+    targetRevision: v2.20.0
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+      enabled: true

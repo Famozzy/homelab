@@ -10,6 +10,7 @@ spec:
       namespace: '*'
   sourceRepos:
     - https://github.com/Famozzy/homelab.git
+    - https://github.com/kubernetes/kube-state-metrics.git
     - https://bitnami.github.io/sealed-secrets
     - https://charts.jetstack.io
   clusterResourceWhitelist:
