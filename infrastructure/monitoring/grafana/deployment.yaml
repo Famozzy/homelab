@@ -28,8 +28,7 @@ spec:
           volumeMounts:
             - mountPath: /var/lib/grafana
               name: grafana-data
-              subPath: grafana
       volumes:
         - name: grafana-data
           persistentVolumeClaim:
-            claimName: monitoring-pvc
+            claimName: grafana-pvc

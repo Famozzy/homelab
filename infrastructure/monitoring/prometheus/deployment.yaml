@@ -36,7 +36,6 @@ spec:
               mountPath: /etc/prometheus
             - name: prometheus-data
               mountPath: /prometheus
-              subPath: prometheus
       volumes:
         - name: prometheus-config
           configMap:
@@ -46,4 +45,4 @@ spec:
                 path: prometheus.yml
         - name: prometheus-data
           persistentVolumeClaim:
-            claimName: monitoring-pvc
+            claimName: prometheus-pvc

@@ -11,7 +11,6 @@
     hdd_mount: /mnt/hdd
     nfs_exports:
       - path: /srv/nfs/data
-      - path: /srv/nfs/monitoring
       - path: /mnt/hdd/k8s
   tasks:
     - name: Detect filesystem on NFS HDD device
