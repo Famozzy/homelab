@@ -4,12 +4,38 @@
   become: true
   vars:
     nfs_clients:
-      - "k3s-worker1"
-      - "k3s-worker2"
+      - "10.10.10.50"
+      - "10.10.10.51"
+      - "10.10.10.52"
+    hdd_device: /dev/sdb
+    hdd_mount: /mnt/hdd
     nfs_exports:
-      - data
-      - monitoring
+      - path: /srv/nfs/data
+      - path: /srv/nfs/monitoring
+      - path: /mnt/hdd/k8s
   tasks:
+    - name: Detect filesystem on NFS HDD device
+      command:
+        argv: ["blkid", "-o", "value", "-s", "TYPE", "{{ hdd_device }}"]
+      register: nfs_hdd_fstype
+      changed_when: false
+    - name: Detect UUID of NFS HDD device
+      command:
+        argv: ["blkid", "-o", "value", "-s", "UUID", "{{ hdd_device }}"]
+      register: nfs_hdd_uuid
+      changed_when: false
+    - name: Create NFS HDD mount point
+      file:
+        path: "{{ hdd_mount }}"
+        state: directory
+        mode: "0755"
+    - name: Mount HDD persistently
+      mount:
+        path: "{{ hdd_mount }}"
+        src: "UUID={{ nfs_hdd_uuid.stdout | trim }}"
+        fstype: "{{ nfs_hdd_fstype.stdout | trim }}"
+        opts: defaults
+        state: mounted
     - name: Install NFS server packages
       apt:
         name:
@@ -20,30 +46,27 @@
       service:
         name: nfs-kernel-server
         state: started
-        enabled: true      
-    - name: Create NFS export directory
+        enabled: true
+    - name: Create NFS export directories
       file:
-        path: "/srv/nfs/{{ item }}"
+        path: "{{ item.path }}"
         state: directory
-        owner: nobody
-        group: nogroup
-        mode: "0777"
-      with_items: "{{ nfs_exports }}"
+      loop: "{{ nfs_exports }}"
     - name: Configure NFS exports
       copy:
         dest: /etc/exports
         content: |
           {% for client in nfs_clients %}
           {% for export in nfs_exports %}
-          /srv/nfs/{{ export }} {{ client }}(rw,sync,no_subtree_check,no_root_squash)
+          {{ export.path }} {{ client }}(rw,sync,no_subtree_check,no_root_squash)
           {% endfor %}
           {% endfor %}
     - name: Apply NFS export configuration
       command: exportfs -rav
       changed_when: false
-      
-- name: Install NFS client packages on k3s workers
-  hosts: k3s_workers
+
+- name: Install NFS client packages on k3s nodes
+  hosts: k3s_cluster
   become: true
   tasks:
     - name: Install NFS client package
