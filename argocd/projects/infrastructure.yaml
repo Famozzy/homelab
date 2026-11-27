@@ -13,6 +13,7 @@ spec:
     - https://github.com/kubernetes/kube-state-metrics.git
     - https://bitnami.github.io/sealed-secrets
     - https://charts.jetstack.io
+    - https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/master/charts
   clusterResourceWhitelist:
     - group: "*"
       kind: "*"

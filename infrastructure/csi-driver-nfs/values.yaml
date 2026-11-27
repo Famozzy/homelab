@@ -1,0 +1,38 @@
+---
+# Use the NFS server IP: CSI controller/node pods resolve DNS via CoreDNS,
+# not the node-level "nfs-server" /etc/hosts entry.
+storageClass:
+  create: false
+storageClasses:
+  - name: nfs-client
+    parameters:
+      server: 10.10.10.20
+      share: /srv/nfs/data
+      subDir: "${pvc.metadata.namespace}-${pvc.metadata.name}"
+      onDelete: retain
+    reclaimPolicy: Retain
+    volumeBindingMode: Immediate
+    allowVolumeExpansion: true
+    mountOptions:
+      - nfsvers=4.1
+      - hard
+      - tcp
+      - noatime
+      - nodiratime
+  - name: nfs-storage1
+    parameters:
+      server: 10.10.10.20
+      share: /mnt/storage1/k8s
+      subDir: "${pvc.metadata.namespace}-${pvc.metadata.name}"
+      uid: "1000"
+      gid: "1000"
+      onDelete: retain
+    reclaimPolicy: Retain
+    volumeBindingMode: Immediate
+    allowVolumeExpansion: true
+    mountOptions:
+      - nfsvers=4.1
+      - hard
+      - tcp
+      - noatime
+      - nodiratime
