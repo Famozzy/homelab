@@ -19,10 +19,10 @@ storageClasses:
       - tcp
       - noatime
       - nodiratime
-  - name: nfs-storage1
+  - name: nfs-client-hdd
     parameters:
       server: 10.10.10.20
-      share: /mnt/storage1/k8s
+      share: /mnt/hdd/k8s
       subDir: "${pvc.metadata.namespace}-${pvc.metadata.name}"
       uid: "1000"
       gid: "1000"
