@@ -5,3 +5,4 @@ resources:
   - bento-pdf
   - cloudflared
   - syncthing
+  - hermes-agent

@@ -1,0 +1,68 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hermes-agent
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: hermes-agent
+  template:
+    metadata:
+      labels:
+        app: hermes-agent
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: hermes-agent
+          image: nousresearch/hermes-agent:v0.23.5
+          imagePullPolicy: IfNotPresent
+          args:
+            - gateway
+            - run
+          env:
+            - name: DISCORD_REQUIRE_MENTION
+              value: "true"
+            - name: DISCORD_FREE_RESPONSE_CHANNELS
+              value: "1576269262975406140"
+            - name: DISCORD_ALLOW_ALL_USERS
+              value: "false"
+            - name: GATEWAY_ALLOW_ALL_USERS
+              value: "false"
+            - name: DISCORD_ALLOW_MENTION_EVERYONE
+              value: "false"
+            - name: DISCORD_ALLOW_MENTION_ROLES
+              value: "false"
+            - name: DISCORD_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secrets
+                  key: discord_bot_token
+            - name: DISCORD_ALLOWED_USERS
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secrets
+                  key: discord_allowed_users
+            - name: GOOGLE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secrets
+                  key: google_api_key
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "250m"
+            limits:
+              memory: "2Gi"
+              cpu: "1000m"
+          volumeMounts:
+            - name: hermes-agent-data
+              mountPath: /opt/data
+      volumes:
+        - name: hermes-agent-data
+          persistentVolumeClaim:
+            claimName: hermes-agent-data
