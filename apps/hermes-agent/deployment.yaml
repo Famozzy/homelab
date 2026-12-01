@@ -5,8 +5,6 @@ metadata:
   name: hermes-agent
 spec:
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: hermes-agent
@@ -20,15 +18,12 @@ spec:
       containers:
         - name: hermes-agent
           image: nousresearch/hermes-agent:v0.23.5
-          imagePullPolicy: IfNotPresent
           args:
             - gateway
             - run
           env:
             - name: DISCORD_REQUIRE_MENTION
-              value: "true"
-            - name: DISCORD_FREE_RESPONSE_CHANNELS
-              value: "1576269262975406140"
+              value: "false"
             - name: DISCORD_ALLOW_ALL_USERS
               value: "false"
             - name: GATEWAY_ALLOW_ALL_USERS
