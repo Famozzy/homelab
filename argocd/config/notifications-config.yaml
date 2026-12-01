@@ -1,0 +1,277 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-notifications-cm
+  namespace: argocd
+data:
+  context: |
+    argocdUrl: https://argocd.famozzy.dev
+  service.webhook.discord: |
+    url: $discord-webhook-url
+    headers:
+      - name: Content-Type
+        value: application/json
+  template.app-sync-failed: |
+    webhook:
+      discord:
+        method: POST
+        body: |
+          {{ $appURL := printf "%s/applications/%s?operation=true" .context.argocdUrl .app.metadata.name }}
+          {{ if .app.status.summary.externalURLs }}
+            {{ $appURL = index .app.status.summary.externalURLs 0 }}
+          {{ end }}
+
+          {{ $links := "" }}
+          {{ range $i, $u := .app.status.summary.externalURLs }}
+            {{ if $i }}{{ $links = printf "%s • " $links }}{{ end }}
+            {{ $links = printf "%s[%s](%s)" $links (urlParse $u).host $u }}
+          {{ end }}
+
+          {{ $project := .app.spec.project | default "default" }}
+          {{ $cluster := .app.spec.destination.server | default .app.spec.destination.name }}
+          {{ if eq $cluster "https://kubernetes.default.svc" }}
+            {{ $cluster = "in-cluster" }}
+          {{ end }}
+
+          {
+            "embeds": [
+              {
+                "author": {
+                  "name": "ArgoCD",
+                  "url": {{ .context.argocdUrl | toJson }}
+                },
+                "title": {{ printf "❌ Sync failed: %s" .app.metadata.name | toJson }},
+                "url": {{ $appURL | toJson }},
+                "color": 15158332,
+                "description": {{ printf "**%s**\n%s"
+                  (.app.status.operationState.phase | default "Failed")
+                  (.app.status.operationState.message | default "No error message")
+                  | trunc 1500 | toJson }},
+                "fields": [
+                  {
+                    "name": "Project",
+                    "value": {{ $project | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Namespace",
+                    "value": {{ .app.spec.destination.namespace | default "n/a" | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Cluster",
+                    "value": {{ $cluster | default "n/a" | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Sync",
+                    "value": {{ .app.status.sync.status | default "Unknown" | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Health",
+                    "value": {{ .app.status.health.status | default "Unknown" | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Revision",
+                    "value": {{ printf "`%s`" (.app.status.sync.revision | default "n/a") | toJson }},
+                    "inline": true
+                  }{{ if .app.status.summary.externalURLs }},
+                  {
+                    "name": "Links",
+                    "value": {{ $links | toJson }},
+                    "inline": false
+                  }{{ end }}
+                ],
+                "footer": {
+                  "text": {{ printf "ArgoCD • %s" $project | toJson }}
+                },
+                "timestamp": {{ (.app.status.operationState.finishedAt | default (now | date "2006-01-02T15:04:05Z07:00")) | toJson }}
+              }
+            ]
+          }
+  template.app-health-degraded: |
+    webhook:
+      discord:
+        method: POST
+        body: |
+          {{ $appURL := printf "%s/applications/%s" .context.argocdUrl .app.metadata.name }}
+          {{ if .app.status.summary.externalURLs }}
+            {{ $appURL = index .app.status.summary.externalURLs 0 }}
+          {{ end }}
+
+          {{ $links := "" }}
+          {{ range $i, $u := .app.status.summary.externalURLs }}
+            {{ if $i }}{{ $links = printf "%s • " $links }}{{ end }}
+            {{ $links = printf "%s[%s](%s)" $links (urlParse $u).host $u }}
+          {{ end }}
+
+          {{ $project := .app.spec.project | default "default" }}
+          {{ $cluster := .app.spec.destination.server | default .app.spec.destination.name }}
+          {{ if eq $cluster "https://kubernetes.default.svc" }}
+            {{ $cluster = "in-cluster" }}
+          {{ end }}
+
+          {
+            "embeds": [
+              {
+                "author": {
+                  "name": "ArgoCD",
+                  "url": {{ .context.argocdUrl | toJson }}
+                },
+                "title": {{ printf "⚠️ Degraded: %s" .app.metadata.name | toJson }},
+                "url": {{ $appURL | toJson }},
+                "color": 15105570,
+                "description": {{ printf "Health is **%s**. Check the application for details."
+                  (.app.status.health.status | default "Unknown")
+                  | toJson }},
+                "fields": [
+                  {
+                    "name": "Project",
+                    "value": {{ $project | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Namespace",
+                    "value": {{ .app.spec.destination.namespace | default "n/a" | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Cluster",
+                    "value": {{ $cluster | default "n/a" | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Sync",
+                    "value": {{ .app.status.sync.status | default "Unknown" | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Health",
+                    "value": {{ .app.status.health.status | default "Unknown" | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Revision",
+                    "value": {{ printf "`%s`" (.app.status.sync.revision | default "n/a") | toJson }},
+                    "inline": true
+                  }{{ if .app.status.summary.externalURLs }},
+                  {
+                    "name": "Links",
+                    "value": {{ $links | toJson }},
+                    "inline": false
+                  }{{ end }}
+                ],
+                "footer": {
+                  "text": {{ printf "ArgoCD • %s" $project | toJson }}
+                },
+                "timestamp": {{ (.app.status.health.lastTransitionTime | default (now | date "2006-01-02T15:04:05Z07:00")) | toJson }}
+              }
+            ]
+          }
+  template.app-deployed: |
+    webhook:
+      discord:
+        method: POST
+        body: |
+          {{ $appURL := printf "%s/applications/%s" .context.argocdUrl .app.metadata.name }}
+          {{ if .app.status.summary.externalURLs }}
+            {{ $appURL = index .app.status.summary.externalURLs 0 }}
+          {{ end }}
+
+          {{ $links := "" }}
+          {{ range $i, $u := .app.status.summary.externalURLs }}
+            {{ if $i }}{{ $links = printf "%s • " $links }}{{ end }}
+            {{ $links = printf "%s[%s](%s)" $links (urlParse $u).host $u }}
+          {{ end }}
+
+          {{ $project := .app.spec.project | default "default" }}
+          {{ $cluster := .app.spec.destination.server | default .app.spec.destination.name }}
+          {{ if eq $cluster "https://kubernetes.default.svc" }}
+            {{ $cluster = "in-cluster" }}
+          {{ end }}
+
+          {
+            "embeds": [
+              {
+                "author": {
+                  "name": "ArgoCD",
+                  "url": {{ .context.argocdUrl | toJson }}
+                },
+                "title": {{ printf "✅ Deployed: %s" .app.metadata.name | toJson }},
+                "url": {{ $appURL | toJson }},
+                "color": 3066993,
+                "description": {{ printf "Revision `%s` is synced and healthy."
+                  (.app.status.sync.revision | default "n/a")
+                  | toJson }},
+                "fields": [
+                  {
+                    "name": "Project",
+                    "value": {{ $project | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Namespace",
+                    "value": {{ .app.spec.destination.namespace | default "n/a" | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Cluster",
+                    "value": {{ $cluster | default "n/a" | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Sync",
+                    "value": {{ .app.status.sync.status | default "Unknown" | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Health",
+                    "value": {{ .app.status.health.status | default "Unknown" | toJson }},
+                    "inline": true
+                  },
+                  {
+                    "name": "Revision",
+                    "value": {{ printf "`%s`" (.app.status.sync.revision | default "n/a") | toJson }},
+                    "inline": true
+                  }{{ if .app.status.summary.externalURLs }},
+                  {
+                    "name": "Links",
+                    "value": {{ $links | toJson }},
+                    "inline": false
+                  }{{ end }}
+                ],
+                "footer": {
+                  "text": {{ printf "ArgoCD • %s" $project | toJson }}
+                },
+                "timestamp": {{ (.app.status.operationState.finishedAt | default (now | date "2006-01-02T15:04:05Z07:00")) | toJson }}
+              }
+            ]
+          }
+  trigger.on-deployed: |
+    - description: Application is synced and healthy. Triggered once per commit.
+      oncePer: app.status.operationState?.syncResult?.revision
+      send:
+        - app-deployed
+      when: app.status.operationState != nil and app.status.operationState.phase in ['Succeeded'] and app.status.health.status == 'Healthy' and (!time.Parse(app.status.health.lastTransitionTime).Add(1 * time.Minute).Before(time.Parse(app.status.operationState.finishedAt)) or time.Parse(app.status.health.lastTransitionTime).Before(time.Parse(app.status.operationState.startedAt)))
+  trigger.on-health-degraded: |
+    - description: Application has degraded
+      oncePer: app.status.operationState?.syncResult?.revision
+      send:
+        - app-health-degraded
+      when: app.status.health.status == 'Degraded'
+  trigger.on-sync-failed: |
+    - description: Application syncing has failed
+      oncePer: app.status.operationState?.syncResult?.revision
+      send:
+        - app-sync-failed
+      when: app.status.operationState != nil and app.status.operationState.phase in ['Error', 'Failed']
+  subscriptions: |
+    - recipients:
+        - discord
+      triggers:
+        - on-sync-failed
+        - on-health-degraded
+        - on-deployed
