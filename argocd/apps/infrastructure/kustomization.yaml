@@ -7,3 +7,4 @@ resources:
   - kube-state-metrics.yaml
   - monitoring.yaml
   - sealed-secrets.yaml
+  - cloudnative-pg.yaml
