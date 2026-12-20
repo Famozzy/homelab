@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: vaultwarden-secrets
+  namespace: default
+spec:
+  encryptedData:
+    admin-token: AgADFKRUrkq4EIxdhMcVwC0BGOMynwCes72GNDKQhIV1xlE3nMBUmE5eBAZ6+qoREpaZncGwTDht/RAujY6Sy5SS8iYjNsg8uTLbLLGL8lfh5IoWumQYuKWB87bz1n5oscIO5+e2Il5RDuVl/+x0bCSCqZ76Ck2nElH7LgS4FeyHLLlNyYluqWmyDamrRsfNmPtsJ7p7Jgv67nue6t+66npKBLWPkDXxL9wUMBSt4D73/0pYsJOqnRlHWFqExAPSaqbLV87fueb5bje+fFw/p8HF3DFc7sFn8lak3muJV6zNxTo51iK6jc5Ymh8KYvtzy0WfRwltO91Ynwn4zOQS5VvFALS1rqPJOjs/Qe6+iQnzMNtORM41LVC3P1hwQIky8isD2Mrw8NkwwFDCslntpDwsPG/0Uj2cThtilxc4/3o9i5ipSyPJkxZ2214oCVqhKwi9kLvCNtCqEYQnpcMgijgmPg+wAGLkQZCwwQ2zmpE9adjvZvrkSP/A2qd7Q8j3E3MgptlBcrO0K3/GPxdcKenwj+3rtgZqbEqpIg4n4rd/1Ov4tFFJaj9WlxifD7F0FJWDLwOo/7XFLcFIFz0enkVqfrB7wQDNxsMytGnosZDoq+WxOXSWWutuHbAGyH30G6aEArY0Y4WGib0j0jx2aRJmo3AjP+Lg0W6wE6hJv2cfMYMXKCdf9EuFHf83cZjXMDlm3r9RKME4Q3UhUcIAg1zB/VtkXg4KA+HAsczY/3uZ1wNSbTB/VIkazqIk3mnelLqxTuM8PrSLk5C63eIA8t2SOfItFq3bgjk=
+  template:
+    metadata:
+      name: vaultwarden-secrets
+      namespace: default
+    type: Opaque

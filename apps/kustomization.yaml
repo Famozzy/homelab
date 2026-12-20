@@ -6,3 +6,4 @@ resources:
   - cloudflared
   - syncthing
   - hermes-agent
+  - vaultwarden
