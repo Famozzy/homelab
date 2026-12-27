@@ -8,3 +8,14 @@ variable "proxmox_endpoint" {
   type    = string
   default = "https://pve.famozzy.labs:8006"
 }
+
+variable "cloudflare_api_token" {
+  type      = string
+  sensitive = true
+  nullable  = false
+}
+
+variable "cloudflare_account_id" {
+  type     = string
+  nullable = false
+}
