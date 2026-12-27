@@ -13,11 +13,11 @@ resource "proxmox_virtual_environment_container" "lxc" {
   start_on_boot = var.on_boot
   unprivileged  = var.unprivileged
 
-  # cpu {
-  #   architecture = "amd64"
-  #   cores        = var.cpus
-  #   limit      = 0
-  # }
+  cpu {
+    architecture = "amd64"
+    cores        = var.cpus
+    limit        = 0
+  }
 
   console {
     type      = "tty"
@@ -61,9 +61,9 @@ resource "proxmox_virtual_environment_container" "lxc" {
   }
 
   network_interface {
-    name        = "eth0"
-    bridge      = "vmbr0"
-    firewall    = true
+    name     = "eth0"
+    bridge   = "vmbr0"
+    firewall = true
   }
 
   dynamic "features" {
