@@ -1,8 +1,4 @@
 locals {
-  ssh_public_keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrVe1Hf+HJ4YSzDrBAjtSDVmMrPbjgdEslA9e7wdEOz famozzy@arisu",
-  ]
-
   k3s_vm_defaults = {
     node_name    = "athena"
     tags         = ["k3s"]
@@ -48,7 +44,7 @@ module "k3s_nodes" {
   ipv4_address = each.value.ipv4_address
   ipv4_gateway = each.value.ipv4_gateway
 
-  ssh_public_keys = local.ssh_public_keys
+  ssh_public_keys = var.ssh_public_keys
 }
 
 module "nfs_server" {
@@ -68,7 +64,7 @@ module "nfs_server" {
   ipv4_address = "10.10.10.20/24"
   ipv4_gateway = "10.10.10.1"
 
-  ssh_public_keys = local.ssh_public_keys
+  ssh_public_keys = var.ssh_public_keys
 
   features = {
     mount   = ["nfs"]

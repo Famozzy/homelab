@@ -1,3 +1,4 @@
+ssh_public_keys = []
 proxmox_api_token = ""
 cloudflare_api_token = ""
 cloudflare_account_id = ""

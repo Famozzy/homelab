@@ -30,3 +30,8 @@ variable "cloudflare_github_client_secret" {
   type      = string
   sensitive = true
 }
+
+variable "ssh_public_keys" {
+  type     = list(string)
+  nullable = false
+}
