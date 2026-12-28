@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "kubernetes": {
+    "managerFilePatterns": ["/^(apps|infrastructure)/.+\\.yaml$/"]
+  },
+  "argocd": {
+    "managerFilePatterns": ["/^argocd/apps/.+\\.yaml$/"]
+  },
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["patch", "digest"],
+      "groupName": "patch updates"
+    },
+    {
+      "matchManagers": ["terraform"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "terraform providers"
+    },
+    {
+      "matchManagers": ["argocd"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "argocd applications"
+    }
+  ]
+}
