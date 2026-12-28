@@ -19,3 +19,14 @@ variable "cloudflare_account_id" {
   type     = string
   nullable = false
 }
+
+variable "cloudflare_github_client_id" {
+  type      = string
+  sensitive = true
+  nullable  = false
+}
+
+variable "cloudflare_github_client_secret" {
+  type      = string
+  sensitive = true
+}

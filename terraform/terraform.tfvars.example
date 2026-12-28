@@ -1,3 +1,5 @@
 proxmox_api_token = ""
 cloudflare_api_token = ""
 cloudflare_account_id = ""
+cloudflare_github_client_id = ""
+cloudflare_github_client_secret = ""

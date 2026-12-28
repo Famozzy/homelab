@@ -25,3 +25,43 @@ module "cloudflare_tunnel" {
     },
   ]
 }
+
+module "cloudflare_idp_github" {
+  source = "./modules/cloudflare/identity_provider"
+
+  account_id    = var.cloudflare_account_id
+  name          = "Github"
+  type          = "github"
+  client_id     = var.cloudflare_github_client_id
+  client_secret = var.cloudflare_github_client_secret
+}
+
+module "cloudflare_access" {
+  source = "./modules/cloudflare/access"
+
+  account_id            = var.cloudflare_account_id
+  identity_provider_ids = [module.cloudflare_idp_github.id]
+
+  application_name = "Homelab"
+  application_destinations = [
+    {
+      type = "public"
+      uri  = "dash.famozzy.dev"
+    },
+    {
+      type = "public"
+      uri  = "argocd.famozzy.dev"
+    },
+  ]
+
+  policies = [
+    {
+      name             = "allow-github"
+      decision         = "allow"
+      session_duration = "6h"
+      include = [
+        { email = { email = "faidilf@proton.me" } },
+      ]
+    },
+  ]
+}
