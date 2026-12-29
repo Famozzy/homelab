@@ -9,7 +9,7 @@ spec:
   source:
     repoURL: https://github.com/kubernetes/kube-state-metrics.git
     path: examples/standard
-    targetRevision: v2.20.0
+    targetRevision: v2.21.0
   destination:
     server: https://kubernetes.default.svc
     namespace: kube-system
